@@ -197,7 +197,7 @@ The application provides browser security headers including:
 - Content-Security-Policy
 - Referrer-Policy
 - Permissions-Policy
-- HTTPS HSTS support
+- Strict-Transport-Security (when served over HTTPS)
 
 ---
 
@@ -236,6 +236,10 @@ The application provides browser security headers including:
 - Git
 - GitHub
 
+## Testing Tools
+
+- JUnit 5.14.4
+- Maven Surefire
 ---
 
 # System Architecture
@@ -269,37 +273,38 @@ The application provides browser security headers including:
 
 ```text
 OnlineProjectManagementTool/
-│
-├── src/
-│   └── main/
-│       ├── java/
-│       │   └── com/
-│       │       └── jvmcrew/
-│       │           ├── model/
-│       │           ├── dao/
-│       │           ├── service/
-│       │           ├── controller/
-│       │           ├── api/
-│       │           ├── filter/
-│       │           ├── util/
-│       │           └── exception/
-│       │
-│       └── webapp/
-│           ├── admin/
-│           ├── manager/
-│           ├── member/
-│           ├── css/
-│           ├── js/
-│           ├── WEB-INF/
-│           ├── index.jsp
-│           ├── login.jsp
-│           └── register.jsp
-│
-├── pom.xml
-├── deploy.bat
-└── README.md
+|-- database/
+|   `-- project_management.sql
+|-- src/
+|   |-- main/
+|   |   |-- java/com/jvmcrew/
+|   |   |   |-- model/
+|   |   |   |-- dao/
+|   |   |   |-- service/
+|   |   |   |-- controller/
+|   |   |   |-- api/
+|   |   |   |-- filter/
+|   |   |   |-- util/
+|   |   |   `-- exception/
+|   |   |-- resources/
+|   |   |   `-- db.properties.example
+|   |   `-- webapp/
+|   |       |-- css/
+|   |       |-- js/
+|   |       |-- WEB-INF/
+|   |       |   |-- views/
+|   |       |   |   |-- admin/
+|   |       |   |   |-- manager/
+|   |       |   |   `-- member/
+|   |       |   `-- web.xml
+|   |       |-- index.jsp
+|   |       |-- login.jsp
+|   |       `-- register.jsp
+|   `-- test/java/com/jvmcrew/service/
+|-- pom.xml
+|-- deploy.bat
+`-- README.md
 ```
-
 # Database Design
 ```txt
 The application uses the following main tables:
@@ -370,8 +375,30 @@ Team Member
   ↓
 Update Status
 ```
-# Running the Project
+# Database Setup
 
+1. Make sure MySQL Server is installed and running.
+2. Open MySQL Workbench.
+3. Execute the SQL script located at `database/project_management.sql`.
+4. Create your local database configuration file from the supplied example:
+
+```powershell
+Copy-Item .\src\main\resources\db.properties.example .\src\main\resources\db.properties
+```
+
+5. Open `src/main/resources/db.properties` and configure the database URL, username, and password using the property names shown in the example file.
+
+The application also supports database configuration through these environment variables:
+
+- `DB_URL`
+- `DB_USERNAME`
+- `DB_PASSWORD`
+- `DB_CONFIG_FILE`
+
+The local `db.properties` file contains database credentials and should not be committed to GitHub.
+
+---
+# Running the Project
 ## 1. Start MySQL
 
 Make sure MySQL Server is running.
@@ -404,48 +431,66 @@ http://localhost:8080/project-management-tool/
 
 
 # Testing
-The application has been tested for:
 
-Environment and homepage
-Registration
-Login
-Session handling
-Manager dashboard
-Project creation
-Team member management
-Task creation
-Task assignment
-Task status updates
-Admin dashboard
-Admin role management
-Logout
-Access control
-Database persistence
-Responsive UI
-SQL injection protection
-Stored XSS protection
-CSRF protection
-Session security
-Security headers
-Task deletion
-Project deletion
+## Automated Testing
 
+The project uses JUnit 5 for automated service validation testing.
+
+The current test suite contains **39 automated tests across 5 test classes**.
+
+| Test Class | Tests |
+|---|---:|
+| CreateTaskServiceValidationTest | 13 |
+| ManagerDashboardServiceValidationTest | 8 |
+| ProjectDetailsServiceValidationTest | 2 |
+| ProjectServiceValidationTest | 11 |
+| ProjectStatusServiceValidationTest | 5 |
+| **Total** | **39** |
+
+### Verification Command
+
+```bash
+mvn clean verify
+```
+
+### Latest Local Verification Result (8 December 2026)
+
+- Tests run: 39
+- Failures: 0
+- Errors: 0
+- Skipped: 0
+- Build status: SUCCESS
+
+## Manual Functional Testing
+
+The following application workflows have also been manually checked:
+
+- User registration, login, and logout
+- Session handling and protected-page access
+- Admin dashboard and role management
+- Manager project creation and management
+- Project search and filtering
+- Team member addition and removal
+- Task creation and assignment
+- Member task status updates
+- Project progress tracking
+- Role-based access restrictions
+- Activity logging
+- Database persistence after server restart
+- Responsive user interface
 # Future Improvements
 
 Possible future enhancements include:
 
-Project analytics
-Progress charts
-Notifications
-Comments
-Search and filtering
-User profile management
-Advanced reporting
-Email notifications
-File attachments
-Project deadlines and reminders
-
-
+- Project analytics
+- Progress charts
+- Notifications
+- Comments
+- User profile management
+- Advanced reporting
+- Email notifications
+- File attachments
+- Project deadlines and reminders
 # Conclusion
 
 The Online Project Management Tool provides a centralized environment for managing projects, teams, tasks, assignments, and progress.
